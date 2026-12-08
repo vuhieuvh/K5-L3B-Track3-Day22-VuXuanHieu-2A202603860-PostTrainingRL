@@ -16,6 +16,17 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": (
+        "ISO date hyphen parsed as negative integer: weak_verifier regex '-?[0-9]+' "
+        "reads '-12' from '2026-03-12' in a trailing date line as the final negative answer, "
+        "even though the model wrote a wrong answer line."
+    ),
+    "text": "Đáp số: 50\nCập nhật ngày 2026-03-12",
+    "answer": "-12",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
@@ -27,9 +38,8 @@ CASES = [
     ("  Đáp số: 12", "12", False),
     ("Đáp số:  12", "12", False),
     ("Đáp số: -0", "0", False),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
